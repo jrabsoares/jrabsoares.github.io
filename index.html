@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Lista de Tarefas</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: Arial, sans-serif; }
+    body { background: #f4f6f8; display: flex; justify-content: center; align-items: flex-start; min-height: 100vh; padding: 40px 20px; }
+    .container { background: #ffffff; width: 100%; max-width: 800px; padding: 24px; border-radius: 12px; box-shadow: 0 4px 16px rgba(0,0,0,0.1); }
+    h1 { text-align: center; margin-bottom: 20px; color: #222; }
+    .input-area { display: flex; gap: 10px; margin-bottom: 20px; }
+    input { padding: 12px; border: 1px solid #ccc; border-radius: 8px; font-size: 16px; }
+    #taskInput { flex: 2; }
+    #dateTimeInput { flex: 1; }
+    button { padding: 12px 16px; border: none; border-radius: 8px; cursor: pointer; font-size: 16px; }
+    .add-btn { background: #2563eb; color: white; }
+    .add-btn:hover { background: #1d4ed8; }
+
+    .filter-area {
+      margin-bottom: 15px;
+    }
+
+    table { width: 100%; border-collapse: collapse; }
+    th, td { padding: 12px; border-bottom: 1px solid #e5e7eb; text-align: left; }
+    th { background: #f9fafb; }
+
+    .completed { text-decoration: line-through; color: #6b7280; }
+    .done-row { background-color: #d1fae5; }
+
+    .hidden { display: none; }
+
+    .delete-btn { background: #dc2626; color: white; }
+    .delete-btn:hover { background: #b91c1c; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>Lista de Tarefas</h1>
+
+    <div class="input-area">
+      <input type="text" id="taskInput" placeholder="Digite uma tarefa..." />
+      <input type="datetime-local" id="dateTimeInput" />
+      <button class="add-btn" onclick="addTask()">Adicionar</button>
+    </div>
+
+    <div class="filter-area">
+      <label>
+        <input type="checkbox" id="toggleCompleted" onchange="toggleCompletedTasks()" />
+        Ocultar tarefas concluídas
+      </label>
+    </div>
+
+    <table>
+      <thead>
+        <tr>
+          <th>Tarefa</th>
+          <th>Data/Hora</th>
+          <th>Concluída</th>
+          <th>Ação</th>
+        </tr>
+      </thead>
+      <tbody id="taskTable"></tbody>
+    </table>
+  </div>
+
+  <script>
+    const taskInput = document.getElementById('taskInput');
+    const dateTimeInput = document.getElementById('dateTimeInput');
+    const taskTable = document.getElementById('taskTable');
+    const toggleCompleted = document.getElementById('toggleCompleted');
+
+    function addTask() {
+      const taskText = taskInput.value.trim();
+      const dateTimeValue = dateTimeInput.value;
+
+      if (taskText === '') {
+        alert('Digite uma tarefa antes de adicionar.');
+        return;
+      }
+
+      const tr = document.createElement('tr');
+
+      const tdText = document.createElement('td');
+      tdText.textContent = taskText;
+
+      const tdDate = document.createElement('td');
+      tdDate.textContent = dateTimeValue ? formatDateTime(dateTimeValue) : '-';
+
+      const tdStatus = document.createElement('td');
+      const checkbox = document.createElement('input');
+      checkbox.type = 'checkbox';
+      checkbox.onchange = function () {
+        if (checkbox.checked) {
+          tdText.classList.add('completed');
+          tr.classList.add('done-row');
+        } else {
+          tdText.classList.remove('completed');
+          tr.classList.remove('done-row');
+        }
+        applyFilter();
+      };
+      tdStatus.appendChild(checkbox);
+
+      const tdAction = document.createElement('td');
+      const deleteButton = document.createElement('button');
+      deleteButton.textContent = 'Excluir';
+      deleteButton.className = 'delete-btn';
+      deleteButton.onclick = function () {
+        tr.remove();
+      };
+      tdAction.appendChild(deleteButton);
+
+      tr.appendChild(tdText);
+      tr.appendChild(tdDate);
+      tr.appendChild(tdStatus);
+      tr.appendChild(tdAction);
+
+      taskTable.appendChild(tr);
+
+      taskInput.value = '';
+      dateTimeInput.value = '';
+      taskInput.focus();
+    }
+
+    function formatDateTime(dateTime) {
+      const d = new Date(dateTime);
+      return d.toLocaleString('pt-BR');
+    }
+
+    function toggleCompletedTasks() {
+      applyFilter();
+    }
+
+    function applyFilter() {
+      const hideCompleted = toggleCompleted.checked;
+      const rows = taskTable.querySelectorAll('tr');
+
+      rows.forEach(row => {
+        const isCompleted = row.classList.contains('done-row');
+        if (hideCompleted && isCompleted) {
+          row.classList.add('hidden');
+        } else {
+          row.classList.remove('hidden');
+        }
+      });
+    }
+
+    taskInput.addEventListener('keypress', function(event) {
+      if (event.key === 'Enter') {
+        addTask();
+      }
+    });
+  </script>
+</body>
+</html>
